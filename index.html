@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Movie Downloader | Anonymous Hackers Network</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon: #39ff14;
+      --glitch1: #00fff7;
+      --glitch2: #ff00c8;
+      --bg: #0a0a0a;
+      --box: rgba(0, 255, 51, 0.04);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Share Tech Mono', 'Consolas', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--neon);
+      overflow: hidden;
+    }
+    .container {
+      background: var(--box);
+      border: 2px solid var(--neon);
+      border-radius: 13px;
+      padding: 38px 30px 36px 30px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: 0 0 33px 9px #39ff14c0;
+      text-align: center;
+      position: relative;
+    }
+    .glitch {
+      font-size: 2.1rem;
+      font-weight: bold;
+      position: relative;
+      color: var(--neon);
+      letter-spacing: 2px;
+      animation: flicker 2s infinite alternate;
+      filter: drop-shadow(0 0 6px var(--neon));
+    }
+    .glitch:before, .glitch:after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0; width: 100%;
+      overflow: hidden;
+      color: var(--glitch1);
+      z-index: -1;
+    }
+    .glitch:after {
+      top: 2px; left: 1px;
+      color: var(--glitch2);
+      clip-path: polygon(0 0, 100% 0, 100% 36%, 0 40%);
+      filter: blur(0.5px);
+      animation: glitch1 1.7s infinite alternate-reverse;
+    }
+    .glitch:before {
+      top: -2px; left: -1px;
+      clip-path: polygon(0 60%, 100% 65%, 100% 100%, 0 100%);
+      animation: glitch2 2.1s infinite alternate-reverse;
+    }
+    @keyframes glitch1 { 0% {transform: translate(0);}
+      20% {transform: translate(-2px,2px);}
+      40% {transform: translate(-1px,-1px);}
+      60% {transform: translate(2px,1px);}
+      80% {transform: translate(2px,-2px);}
+      100% {transform: translate(0);}
+    }
+    @keyframes glitch2 {0%{transform:translate(0);}
+      30%{transform:translate(1px,-1px);}
+      45%{transform:translate(-2px,2px);}
+      60%{transform:translate(1px,2px);}
+      90%{transform:translate(-1px,-2px);}
+      100%{transform:translate(0);}
+    }
+    @keyframes flicker {
+      0% {opacity:1;}
+      20% {opacity:0.7;}
+      22% {opacity:0.9;}
+      24% {opacity:0.5;}
+      60% {opacity:0.85;}
+      64% {opacity:1;}
+      100% {opacity:0.8;}
+    }
+    .subtitle {
+      font-size: 1.06rem;
+      color: #fff;
+      text-shadow: 0 0 3px var(--neon);
+      margin-bottom: 16px;
+    }
+    p, #folderStatus, #progressText {
+      font-size: 0.95rem;
+      color: var(--neon);
+      background: rgba(0,255,51,0.04);
+      margin-bottom: 17px;
+      padding: 2px 0;
+      border-radius: 5px;
+    }
+    #folderStatus {
+      color: #d1ffaa;
+      min-height: 16px;
+      font-size: 0.87rem;
+      letter-spacing: 1px;
+    }
+    .button {
+      display: inline-block;
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 15px;
+      background: linear-gradient(90deg, #333 55%, var(--neon) 100%);
+      color: #222;
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: bold;
+      font-size: 16px;
+      border: none;
+      border-radius: 11px;
+      box-shadow: 0 0 15px 3px #39ff1477;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: background 0.3s, box-shadow 0.2s;
+      border: 2px solid #39ff14a0;
+    }
+    .button:focus, .button:hover {
+      background: linear-gradient(90deg, var(--neon) 0, #333 100%);
+      color: var(--neon);
+      box-shadow: 0 0 27px 8px #39ff14b9;
+      border-color: var(--glitch2);
+      outline: none;
+    }
+    #progressContainer {
+      margin-top: 24px;
+      text-align: left;
+      display: none;
+    }
+    .progress-bar {
+      width: 100%;
+      background: #181818;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 20px;
+      border: 1.7px solid var(--neon);
+      box-shadow: 0 0 15px 3px #39ff1466;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--neon), var(--glitch2) 80%);
+      height: 100%;
+      width: 0%;
+      transition: width 0.33s ease-in-out;
+    }
+    #fileInput { display: none; }
+    .credit {
+      position: absolute;
+      bottom: -19px; left: 50%; transform: translateX(-50%);
+      font-size: 0.93rem;
+      color: var(--glitch1);
+      background: #151515;
+      padding: 5px 17px 5px 17px;
+      border-radius: 7px;
+      box-shadow: 0 0 8px #00fff7a0;
+      font-family: 'Share Tech Mono', monospace;
+      border: 1px dashed #00fff7;
+      letter-spacing: 1.2px;
+      animation: flickerCredit 2.1s infinite alternate;
+      z-index: 3;
+      user-select: none;
+      pointer-events: none;
+    }
+    @keyframes flickerCredit {
+      0%,100% { opacity: 1;}
+      20% { opacity: 0.63;}
+      50% { color: var(--glitch2);}
+      55% { opacity: 0.83;}
+      65% { color: #00fff7;}
+      80% { opacity: 0.77;}
+    }
+    /* Terminal border/lines effect */
+    .container:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      pointer-events: none;
+      border: 2px dashed #3f3;
+      opacity: 0.13;
+      z-index: 1;
+      animation: borderFlash 1.7s infinite alternate;
+    }
+    @keyframes borderFlash {
+      0% { opacity: 0.11; border-color:#3f3;}
+      100% { opacity: 0.26; border-color:var(--glitch2);}
+    }
+    /* Scrollbar dark */
+    ::-webkit-scrollbar { width:7px; background: #070;}
+    ::-webkit-scrollbar-thumb { background: #111; border-radius:7px;}
+    /* Responsive */
+    @media (max-width:600px) {
+      .container {padding:24px 8px;max-width:99vw;}
+      .credit {font-size:0.85rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glitch" data-text="ANONYMOUS NETWORK">ANONYMOUS NETWORK</div>
+    <div class="subtitle">
+      <span>Movie Downloader Terminal</span>
+      <br>
+      <span style="color:#ff00c8">&lt;Access Restricted&gt;</span>
+    </div>
+    <button type="button" class="button" id="selectFolderBtn">[+] Select Drop Zone</button>
+    <div id="folderStatus"></div>
+    <form id="uploadForm" autocomplete="off">
+      <input type="file" id="fileInput" webkitdirectory multiple required />
+      <button type="submit" class="button">→ Initiate Download</button>
+    </form>
+    <div id="progressContainer">
+      <div class="progress-bar">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div id="progressText"></div>
+    </div>
+    <div class="credit">~ from Salar | Anonymous Collective ~</div>
+  </div>
+  <script>
+    // Hacker flicker for folderStatus
+    function flicker(element, times=5) {
+      let i=0; let orig=element.style.opacity;
+      let flickerInt = setInterval(()=>{
+        element.style.opacity = (Math.random()>.6) ? '0.3':'1';
+        i++; if(i>=times*2) {clearInterval(flickerInt);element.style.opacity=orig;}
+      },70);
+    }
+    document.getElementById("selectFolderBtn").onclick = function() {
+      let input = document.getElementById("fileInput");
+      input.click();
+    };
+    document.getElementById("fileInput").addEventListener("change",function(e){
+      let status = document.getElementById("folderStatus");
+      if(this.files.length){
+        status.textContent = "[✓] Folder Armed - "+this.files.length+" files detected";
+        flicker(status,8);
+      } else {
+        status.textContent = "[!] Awaiting Directory Selection...";
+        flicker(status,6);
+      }
+    });
+    document.getElementById("uploadForm").onsubmit = function(e){
+      e.preventDefault();
+      // Simple progress simulation for the demo aesthetic
+      let files = document.getElementById("fileInput").files;
+      let progressContainer = document.getElementById("progressContainer");
+      let progressFill = document.getElementById("progressFill");
+      let progressText = document.getElementById("progressText");
+      if(!files.length) {
+        let status = document.getElementById("folderStatus");
+        status.textContent = "[!] No drop zone armed. Select a folder first.";
+        flicker(status,6); return;
+      }
+      progressContainer.style.display="block";
+      let percentage=0; progressFill.style.width="0%";
+      let interval = setInterval(()=>{
+        percentage+=Math.random()*26+9;
+        if(percentage>100) percentage=100;
+        progressFill.style.width=percentage+"%";
+        progressText.textContent = percentage.toFixed(0)+"% Complete [Encryption Tunnel Open]";
+        flicker(progressText,4);
+        if(percentage===100) {
+          progressText.textContent = "Download Sequence Finished. [Access logged.]";
+          clearInterval(interval);
+        }
+      },350);
+    };
+  </script>
+</body>
+</html>
